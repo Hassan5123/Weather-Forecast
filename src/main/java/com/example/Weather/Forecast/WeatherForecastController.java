@@ -4,6 +4,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.bind.annotation.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.cdimascio.dotenv.Dotenv;
 
 import java.util.Map;
 
@@ -13,12 +14,15 @@ public class WeatherForecastController {
     private final RestTemplate restTemplate = new RestTemplate();
     // ObjectMapper is used to convert objects to/from JSON
     private final ObjectMapper objectMapper = new ObjectMapper();
+    // Load environment variables from .env file
+    private final Dotenv dotenv = Dotenv.configure().load();
+    // Get API key from environment variables
+    private final String apiKey = dotenv.get("WEATHERBIT_API_KEY");
 
     // @GetMapping annotation indicates that this method will process HTTP GET requests
     @GetMapping("/getWeather")
     // The method returns a map containing string as key and object as value
     public Map<String, Object> getWeather(@RequestParam String city) { //@RequestParam: Indicates that the method parameter should be bound to a web request parameter.
-        String apiKey = "bb8e5f6438984a5c9955023d76b06730"; // My Unique Weatherbit API key
         // apiUrl is the URL to which the request will be sent
         String apiUrl = "https://api.weatherbit.io/v2.0/current?city=" + city + "&key=" + apiKey;
 
@@ -36,7 +40,6 @@ public class WeatherForecastController {
     // Method to get the weekly weather forecast
     @GetMapping("/getWeeklyForecast")
     public Map<String, Object> getWeeklyForecast(@RequestParam String city) {
-        String apiKey = "bb8e5f6438984a5c9955023d76b06730";
         String apiUrl = "https://api.weatherbit.io/v2.0/forecast/daily?city=" + city + "&key=" + apiKey;
 
         try {
